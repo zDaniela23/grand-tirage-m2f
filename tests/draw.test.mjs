@@ -95,3 +95,16 @@ test('le fichier officiel scellé est valide et complet', () => {
   const txt = JSON.stringify(data);
   for (const p of P) assert.ok(!txt.includes(p.name), 'nom en clair dans le fichier officiel');
 });
+
+test('campagne : tout le monde gagne au moins une fois, au plus 2, 3 personnes différentes par jour', async () => {
+  const { drawCampaign } = await import('../scripts/lib.mjs');
+  const ids = P.map((p) => p.id);
+  for (let r = 0; r < 200; r++) {
+    const days = drawCampaign(ids, 24);
+    assert.equal(days.length, 24);
+    const count = new Map();
+    days.forEach((t) => { assert.equal(new Set(t).size, 3); t.forEach((id) => count.set(id, (count.get(id) || 0) + 1)); });
+    assert.equal(count.size, ids.length);
+    for (const c of count.values()) assert.ok(c >= 1 && c <= 2);
+  }
+});

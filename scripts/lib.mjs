@@ -147,9 +147,9 @@ export function drawWinners(ids, count = WINNERS_PER_DAY, randomInt = cryptoRand
   return pool.slice(0, count);
 }
 
-export function createDrawRecord(dateStr, participants, sealedAt, randomInt = cryptoRandomInt) {
+export function createDrawRecord(dateStr, participants, sealedAt, randomInt = cryptoRandomInt, chosenIds = null) {
   const byId = new Map(participants.map((p) => [p.id, p]));
-  const chosen = drawWinners(participants.map((p) => p.id), WINNERS_PER_DAY, randomInt);
+  const chosen = chosenIds || drawWinners(participants.map((p) => p.id), WINNERS_PER_DAY, randomInt);
   return {
     schema: 2,
     date: dateStr,
@@ -160,6 +160,30 @@ export function createDrawRecord(dateStr, participants, sealedAt, randomInt = cr
     poolSize: participants.length,
     winners: chosen.map((id, i) => ({ calendar: i + 1, participantId: id, name: byId.get(id).name }))
   };
+}
+
+// Répartition de toute la campagne : chaque personne gagne au moins une fois sur les 24 jours.
+// 72 places (24 × 3) pour n personnes : chacun une fois, puis les places restantes vont à des
+// personnes différentes tirées au sort (personne ne dépasse 2 si 72 ≤ 2n). L'ordre des jours et
+// le calendrier sont aléatoires : quelqu'un peut avoir 2 chocolats pendant qu'un autre attend encore le sien.
+export function drawCampaign(ids, nDays, perDay = WINNERS_PER_DAY, randomInt = cryptoRandomInt) {
+  const slots = nDays * perDay;
+  if (ids.length > slots) throw new Error(`Trop de participants (${ids.length}) pour ${slots} places : impossible que tout le monde gagne`);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const bag = [...ids];
+  let extra = slots - ids.length;
+  while (extra > 0) { const take = Math.min(extra, ids.length); bag.push(...shuffle([...ids]).slice(0, take)); extra -= take; }
+  for (let tries = 0; tries < 100000; tries++) {
+    shuffle(bag);
+    const days = [];
+    let ok = true;
+    for (let d = 0; d < nDays && ok; d++) {
+      const t = bag.slice(d * perDay, (d + 1) * perDay);
+      if (new Set(t).size !== perDay) ok = false; else days.push(t);
+    }
+    if (ok) return days;
+  }
+  throw new Error('Répartition impossible');
 }
 
 export function validateDraw(record, participants, expectedDate) {
@@ -208,8 +232,10 @@ export async function openWithBeacon(ciphertext, beacon) {
 export async function sealAll({ participants = loadParticipants(), now = new Date(), randomInt = cryptoRandomInt } = {}) {
   validateParticipants(participants);
   const days = [];
-  for (const date of campaignDates()) {
-    const record = createDrawRecord(date, participants, now, randomInt);
+  const dates = campaignDates();
+  const plan = drawCampaign(participants.map((p) => p.id), dates.length, WINNERS_PER_DAY, randomInt);
+  for (const [k, date] of dates.entries()) {
+    const record = createDrawRecord(date, participants, now, randomInt, plan[k]);
     const errs = validateDraw(record, participants, date);
     if (errs.length) throw new Error(errs.join(', '));
     const unlock = scheduledInstant(date).getTime();
@@ -225,7 +251,7 @@ export async function sealAll({ participants = loadParticipants(), now = new Dat
   return {
     format: 'm2f-tirages-scelles/1',
     sealedAt: now.toISOString(),
-    method: 'Tirages faits à l\'avance (crypto.randomInt) puis chiffrés par verrou temporel drand (tlock). ' +
+    method: 'Tirages faits à l\'avance (crypto.randomInt), chacun gagne au moins une fois, puis chiffrés par verrou temporel drand (tlock). ' +
       'Chaque journée ne peut être déchiffrée qu\'à partir de 13 h, heure de Paris, quand le réseau drand publie la clé correspondante.',
     chain: { name: 'drand quicknet', hash: CHAIN.hash, genesis_time: CHAIN.genesis_time, period: CHAIN.period, public_key: CHAIN.public_key },
     days

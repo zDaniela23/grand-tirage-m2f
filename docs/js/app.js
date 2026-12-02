@@ -78,7 +78,7 @@
   // slot = colonne à l'écran : Lindt à gauche, Ferrero au centre (surélevé), Kinder à droite.
   var CALS = {
     1: { name: 'Kinder', aura: '#6fa8e8', ring: 'rgba(111,168,232,.28)', glow: 22, img: 'cal-kinder.webp', slot: 3 },
-    2: { name: 'Lindt', aura: '#5fbf93', ring: 'rgba(95,191,147,.3)', glow: 30, img: 'cal-lindt.webp', slot: 1 },
+    2: { name: 'Lindt', aura: '#d9454f', ring: 'rgba(217,69,79,.32)', glow: 30, img: 'cal-lindt.webp', slot: 1 },
     3: { name: 'Ferrero', aura: '#e6c06a', ring: 'rgba(230,192,106,.38)', glow: 44, img: 'cal-ferrero.webp', slot: 2 }
   };
   function cal(n) { return CALS[n] || CALS[1]; }
@@ -246,7 +246,13 @@
   };
 
   // Journées déjà ouvertes par ce visiteur : on ne dévoile rien avant l'animation.
-  App.prototype.isSeen = function (date) { return date < paris(this.now()).date || !!this.seen[date]; }; // jours passés : toujours affichés
+  // Jours passés : toujours affichés, sauf les jours « de rattrapage » (opts.catchUp),
+  // qui restent « À ouvrir ! » tant que la personne ne les a pas ouverts sur cet appareil.
+  App.prototype.isSeen = function (date) {
+    if (this.seen[date]) return true;
+    if ((this.opts.catchUp || []).indexOf(date) >= 0) return false;
+    return date < paris(this.now()).date;
+  };
   App.prototype.markSeen = function (date) {
     if (this.seen[date]) return;
     this.seen[date] = 1;
@@ -470,8 +476,8 @@
     '<path d="M30 22c-6-10-18-12-26-8 4 1 4 5 8 5-3 2-2 5-6 7 8 3 18 1 24-4z"/><path d="M34 22c6-10 18-12 26-8-4 1-4 5-8 5 3 2 2 5 6 7-8 3-18 1-24-4z"/></g>' +
     '<g fill="#fff2b8" stroke="#7a4d0c" stroke-width="1.2"><circle cx="28" cy="25" r="4.2"/><circle cx="36" cy="25" r="4.2"/><circle cx="32" cy="31" r="4.2"/></g></svg>';
   var STAR_TOP = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5 11.5 12.5 1.2-9.4 8.3 2.8 12.3L20 29l-10.9 6.3 2.8-12.3-9.4-8.3L15 13.5z" fill="#fff6cf" stroke="#8a5a12" stroke-width="1.6"/></svg>';
-  // Caractéristiques de la carte de Ludovic (provisoires, à ajuster)
-  var STATS_L = [['97', 'VIT'], ['95', 'PIL'], ['99', 'MOTO']], STATS_R = [['93', 'PHY'], ['96', 'EXCEL'], ['92', 'COPILOT']], RATING = '95', RATING_LBL = 'LÉG';
+  // Caractéristiques de la carte de Ludovic (choisies par Danielle)
+  var STATS_L = [['94', 'AGENDA'], ['97', 'VISION'], ['68', 'DÉLÉGATION']], STATS_R = [['93', 'ARBITRAGE'], ['99', 'STRESS'], ['96', 'BARBECUE']], RATING = '95', RATING_LBL = 'LÉG';
 
   function cutout(p, base) {
     // Photo détourée du joueur ; à défaut, la photo normale.

@@ -26,7 +26,7 @@ Et quand **Ludovic** gagne… c'est la finale de Coupe du monde. 🏆🎆
 
 ### Les 24 tirages sont déjà faits… et personne ne peut les lire
 
-Le 2 décembre 2026, les **24 tirages ont été effectués en une seule fois**, hors ligne, avec le générateur aléatoire cryptographique de Node.js (`crypto.randomInt`). Pour chaque jour : 3 personnes différentes parmi les 50, dans un ordre aléatoire qui donne les calendriers 1, 2 et 3. Aucun résultat n'a été affiché ni enregistré en clair.
+Le 2 décembre 2026, les **24 tirages ont été effectués en une seule fois**, hors ligne, avec le générateur aléatoire cryptographique de Node.js (`crypto.randomInt`). Règle : **chacun des 50 gagne au moins un chocolat** sur les 24 jours. Les 72 places (24 × 3) sont réparties ainsi : une place pour chacun, et les 22 places restantes à 22 personnes tirées au sort (personne n'en gagne plus de 2). Le jour de chaque gain et le calendrier sont aléatoires : quelqu'un peut avoir déjà gagné 2 fois pendant qu'un autre attend encore son tour. Chaque jour : 3 personnes différentes. Aucun résultat n'a été affiché ni enregistré en clair.
 
 Chaque résultat a ensuite été **scellé par un verrou temporel** (*time-lock encryption*) :
 
@@ -43,7 +43,7 @@ Chaque résultat a ensuite été **scellé par un verrou temporel** (*time-lock 
 | 👥 Même résultat pour tout le monde | Il n'existe qu'un seul fichier scellé, identique pour tous. |
 | 🧊 Résultats définitifs | Le fichier est créé une seule fois. Le script refuse de le refaire. |
 | 💤 Aucune intervention, aucun serveur | Le site est 100 % statique : il n'y a rien à lancer chaque jour. |
-| ⚖️ Égalité parfaite | Chacun a 3 chances sur 50 chaque jour, et 1 chance sur 50 par calendrier. Les jours sont indépendants et les statistiques ne servent à rien dans le tirage. |
+| ⚖️ Tout le monde gagne | Chacun gagne 1 ou 2 chocolats ; qui gagne 2 fois, quel jour et quel calendrier : tout est tiré au hasard. |
 | 🚫 Aucun visiteur ne peut agir | Le site ne possède aucune fonction d'écriture ni d'administration. |
 
 > Cliquer sur une case ou sur « Rejouer » ne fait **que rejouer l'animation** du résultat déjà scellé.

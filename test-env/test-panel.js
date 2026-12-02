@@ -35,7 +35,7 @@
   }
 
   if (draws.length !== 24) sealAllTest();
-  var app = A.start({
+  var app = A.start({ catchUp: ['2026-12-01', '2026-12-02'],
     photoBase: '../docs/photos/',
     now: now,
     seenKey: 'm2f-test-vus',
