@@ -1,0 +1,4 @@
+Bibliothèques tierces incluses (compilées) :
+- tlock.js : tlock-js 0.9.0 (drand) — licences MIT / Apache-2.0 — https://github.com/drand/tlock-js
+  avec ses dépendances @noble/curves, @noble/hashes (MIT), @stablelib (MIT), buffer (MIT), drand-client (MIT/Apache-2.0)
+- qrcode.js : qrcode-generator 2.0.4 (Kazuhiko Arase) — licence MIT

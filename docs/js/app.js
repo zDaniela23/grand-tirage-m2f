@@ -129,6 +129,7 @@
       var map = {};
       (list || []).forEach(function (d) { if (d && d.date && d.winners && d.winners.length === 3) map[d.date] = d; });
       var prev = Object.keys(self.draws).length;
+      if (root.AQM_SEAL_RESET && self.seenKey === 'm2f-journees-vues') { root.AQM_SEAL_RESET = false; self.seen = {}; }
       self.draws = map; self.loaded = true; self.error = null; self.unlockIssue = !!(list && list.unlockErrors);
       self.render();
       return Object.keys(map).length !== prev;

@@ -1,0 +1,21 @@
+{
+  "name": "grand-tirage-noel-m2f",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Le Grand Tirage de Noël de l'équipe AQM — calendrier de l'Avent et tirages automatiques",
+  "scripts": {
+    "sceller": "node scripts/sceller.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "vendor": "esbuild scripts/vendor-src/tlock-entry.mjs --bundle --minify --format=iife --global-name=AQMTlock --platform=browser --target=es2019 --outfile=docs/js/vendor/tlock.js && esbuild scripts/vendor-src/qr-entry.mjs --bundle --minify --format=iife --global-name=AQMQR --platform=browser --target=es2019 --outfile=docs/js/vendor/qrcode.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "tlock-js": "0.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "qrcode-generator": "^2.0.4"
+  }
+}

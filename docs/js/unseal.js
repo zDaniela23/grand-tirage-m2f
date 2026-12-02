@@ -1,7 +1,7 @@
 /* Ouverture des tirages scellés.
  * Les 24 résultats ont été tirés à l'avance puis chiffrés par « verrou temporel » (drand / tlock).
  * La clé de chaque journée n'existe pas encore : elle est publiée par le réseau public drand
- * (League of Entropy) le jour J à 9 h 45, heure de Paris. Avant, personne ne peut lire le résultat,
+ * (League of Entropy) le jour J à 13 h, heure de Paris. Avant, personne ne peut lire le résultat,
  * ni les visiteurs, ni l'organisatrice. Après, tout le monde obtient exactement le même contenu. */
 (function (root) {
   'use strict';
@@ -16,6 +16,13 @@
       return r.json();
     }).then(function (j) {
       if (!j || !j.days || j.chain.hash !== root.AQMTlock.chain.hash) throw new Error('fichier scellé invalide');
+      // Si le fichier scellé a été refait (nouveau tirage), on oublie tout ce qui avait été
+      // ouvert avec l'ancien sur cet appareil : résultats en mémoire et cases déjà vues.
+      if (cache.__sealedAt !== j.sealedAt) {
+        cache = { __sealedAt: j.sealedAt }; save();
+        try { root.localStorage.removeItem('m2f-journees-vues'); } catch (e) {}
+        root.AQM_SEAL_RESET = true; // l'appli remet aussi à zéro les cases vues en mémoire
+      }
       sealed = j; return j;
     });
   }
@@ -27,7 +34,7 @@
         return Promise.all(j.days.map(function (d) {
           var c = cache[d.date];
           if (c && c.round === d.round) return c.record;
-          if (root.AQMTlock.timeOf(d.round) > now) return null; // pas encore 9 h 45
+          if (root.AQMTlock.timeOf(d.round) > now) return null; // pas encore 13 h
           return root.AQMTlock.decrypt(d.ciphertext).then(function (txt) {
             var rec = JSON.parse(txt);
             if (rec.date !== d.date) throw new Error('date incohérente');
