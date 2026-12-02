@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR code — Le Grand Tirage de Noël M2F</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .qr { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 60px 20px; text-align: center; }
+    .qr-card { background: var(--creme); color: var(--encre); border-radius: 22px; padding: 28px; box-shadow: 0 0 0 3px var(--or), var(--shadow); }
+    .qr-card img { width: min(100%, 360px); height: auto; display: block; margin: 0 auto; }
+    .qr-card h1 { font-family: var(--serif); color: var(--bordeaux); margin: 0 0 6px; font-size: 2rem; }
+    .qr-url { word-break: break-all; font-weight: 700; color: var(--sapin-3); }
+    .qr .btn { margin: 18px 6px 0; text-decoration: none; }
+    @media print { body { background: #fff; } .page-snow, .garland, .qr .btn, .qr-help { display: none; } .qr-card { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="page-snow" aria-hidden="true"></div>
+  <main class="qr">
+    <div class="qr-card">
+      <h1>Le Grand Tirage de Noël</h1>
+      <p>Scannez pour ouvrir le calendrier du pôle M2F 🎄</p>
+      <div id="qr-zone"><p>Chargement…</p></div>
+    </div>
+    <p class="qr-help" id="qr-actions"></p>
+  </main>
+  <script src="js/vendor/qrcode.js"></script>
+  <script>
+    (function () {
+      var z = document.getElementById('qr-zone'), a = document.getElementById('qr-actions');
+      var url = location.href.replace(/[?#].*$/, '').replace(/qr\.html$/, '');
+      if (!/^https:\/\//.test(url)) { z.innerHTML = '<p>Le QR code s\'affiche ici une fois le site publié en ligne (adresse en https).</p>'; return; }
+      var qr = AQMQR.default(0, 'H'); qr.addData(url); qr.make();
+      var n = qr.getModuleCount(), cell = Math.ceil(1024 / (n + 8)), size = cell * (n + 8);
+      var c = document.createElement('canvas'); c.width = c.height = size;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#0f2e22';
+      for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + 4) * cell, (r + 4) * cell, cell, cell);
+      var png = c.toDataURL('image/png');
+      z.innerHTML = '<img alt="QR code du site"><p class="qr-url"></p>';
+      z.querySelector('img').src = png;
+      z.querySelector('.qr-url').textContent = url;
+      a.innerHTML = '<a class="btn btn-gold" download="qr-grand-tirage-aqm.png">Télécharger le QR code</a><a class="btn btn-ghost" href="#" id="print">Imprimer</a>';
+      a.querySelector('a').href = png;
+      document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
+    })();
+  </script>
+</body>
+</html>
